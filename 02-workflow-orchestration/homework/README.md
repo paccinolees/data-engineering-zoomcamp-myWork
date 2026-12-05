@@ -4,8 +4,6 @@
 
 > 2) What is the rendered value of the variable `file` when the inputs `taxi` is set to `green`, `year` is set to `2020`, and `month` is set to `04` during execution?
 
-![Rendered string template](rendered-string-template.png)
-
 - **`green_tripdata_2020-04.csv`**
 
 > 3) How many rows are there for the `Yellow` Taxi data for all CSV files in the year 2020?
