@@ -11,10 +11,10 @@ import time
 BUCKET_NAME = "zoomcamp-hwk-wk3"
 
 # If you authenticated through the GCP SDK you can comment out these two lines
-##CREDENTIALS_FILE = "gcs.json"
-##client = storage.Client.from_service_account_json(CREDENTIALS_FILE)
+CREDENTIALS_FILE = "google_credentials.json"
+client = storage.Client.from_service_account_json(CREDENTIALS_FILE)
 # If commented initialize client with the following
-client = storage.Client(project='project-10819822-1a19-4dd0-b92')
+##client = storage.Client(project='project-10819822-1a19-4dd0-b92')
 
 
 BASE_URL = "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-"
