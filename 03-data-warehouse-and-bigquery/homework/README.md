@@ -41,7 +41,7 @@ FROM `project-10819822-1a19-4dd0-b92.zoomcamp.yellow_tripdata_2024_hwk`
 
 > What is the **estimated amount** of data that will be read when this query is executed on the External Table and the Table?
 
-- **0 MB for the External Table and 155.12 MB for the Materialized Table**
+- **0 MB for the External Table and 155.12 MB for the Materialized Table**, because BQ cannot estimate the size of external files in GCS before running the query. Once the query actually runs, it still reads the underlying Parquet bytes and bills you for them.
 
 ## Question 3. Understanding columnar storage
 
@@ -49,10 +49,10 @@ FROM `project-10819822-1a19-4dd0-b92.zoomcamp.yellow_tripdata_2024_hwk`
 
 ```sql
 /* 155.12 MB */
-SELECT PULocationID FROM zoomcamp.yellow_tripdata_parquet
+SELECT PULocationID FROM `project-10819822-1a19-4dd0-b92.zoomcamp.yellow_tripdata_2024_hwk`
 
 /* 310.24 MB */
-SELECT PULocationID, DOLocationID FROM zoomcamp.yellow_tripdata_parquet
+SELECT PULocationID, DOLocationID FROM `project-10819822-1a19-4dd0-b92.zoomcamp.yellow_tripdata_2024_hwk`
 ```
 
 > Why are the estimated number of Bytes different?
@@ -64,7 +64,7 @@ SELECT PULocationID, DOLocationID FROM zoomcamp.yellow_tripdata_parquet
 > How many records have a fare_amount of 0?
 
 ```sql
-SELECT COUNT(*) FROM zoomcamp.yellow_tripdata_parquet WHERE fare_amount = 0
+SELECT COUNT(*) FROM `project-10819822-1a19-4dd0-b92.zoomcamp.yellow_tripdata_2024_hwk` WHERE fare_amount = 0
 ```
 
 - **8,333**
@@ -78,10 +78,10 @@ SELECT COUNT(*) FROM zoomcamp.yellow_tripdata_parquet WHERE fare_amount = 0
 > Create a new table with this strategy.
 
 ```sql
-CREATE OR REPLACE TABLE zoomcamp.yellow_tripdata_parquet_partitioned_clustered
+CREATE OR REPLACE TABLE `project-10819822-1a19-4dd0-b92.zoomcamp.yellow_tripdata_2024_hwk_partitioned_clustered`
 PARTITION BY DATE(tpep_dropoff_datetime)
 CLUSTER BY VendorID AS
-SELECT * FROM zoomcamp.yellow_tripdata_parquet;
+SELECT * FROM `project-10819822-1a19-4dd0-b92.zoomcamp.yellow_tripdata_2024_hwk`;
 ```
 
 ## Question 6. Partition benefits
@@ -91,13 +91,13 @@ SELECT * FROM zoomcamp.yellow_tripdata_parquet;
 ```sql
 /* Materialized table */
 SELECT DISTINCT VendorID
-FROM zoomcamp.yellow_tripdata_parquet
-WHERE tpep_dropoff_datetime BETWEEN '2024-03-01' AND '2024-03-15'
+FROM `project-10819822-1a19-4dd0-b92.zoomcamp.yellow_tripdata_2024_hwk` 
+WHERE tpep_dropoff_datetime between '2024-03-01' and '2024-03-15'
 
 /* Partitioned and clustered table */
 SELECT DISTINCT VendorID
-FROM zoomcamp.yellow_tripdata_parquet_partitioned_clustered
-WHERE tpep_dropoff_datetime BETWEEN '2024-03-01' AND '2024-03-15'
+FROM `project-10819822-1a19-4dd0-b92.zoomcamp.yellow_tripdata_2024_hwk_partitioned_clustered` 
+WHERE tpep_dropoff_datetime between '2024-03-01' and '2024-03-15'
 ```
 
 > Use the materialized table you created earlier in your from clause and note the estimated bytes.
@@ -107,10 +107,6 @@ WHERE tpep_dropoff_datetime BETWEEN '2024-03-01' AND '2024-03-15'
 > Now change the table in the from clause to the partitioned table you created for question 5 and note the estimated bytes processed.
 
 - **26.84 MB**
-
-> What are these values? Choose the answer which most closely matches.
-
-- **310.24 MB for non-partitioned table and 26.84 MB for the partitioned table**
 
 ## Question 7. External table storage
 
@@ -122,7 +118,7 @@ WHERE tpep_dropoff_datetime BETWEEN '2024-03-01' AND '2024-03-15'
 
 > It is best practice in Big Query to always cluster your data:
 
-- **True**, but with good criteria.
+- **Mostly True**, useful when have large tables with consistent filter/join/group on specific columns, otherwise will just cause unneccessary complexity
 
 ## Question 9. Understanding table scans
 
@@ -135,12 +131,4 @@ FROM zoomcamp.yellow_tripdata_parquet
 
 > How many bytes does it estimate will be read? Why?
 
-The estimate number of bytes is 0 B and the reason is that with materialized tables, BigQuery already maintains the count of records as part of the table metadata. If we added a filter, we'd obtain an amout of bytes different than zero.
-
-For instance, the estimate of processed bytes for this other query is 155.12 MB.
-
-```sql
-SELECT COUNT(*)
-FROM zoomcamp.yellow_tripdata_parquet
-WHERE VendorID = 2
-```
+The estimate number of bytes is 0B, because with materialized tables, BigQuery already maintains the count of records as part of the table metadata so it dont need to scan table for this. If we added a filter, then it would need to scan then bytes estimated would go up.
