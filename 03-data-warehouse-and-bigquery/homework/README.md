@@ -31,10 +31,12 @@ SELECT COUNT(*) FROM zoomcamp.yellow_tripdata_2024_hwk
 
 ```sql
 /* External table */
-SELECT DISTINCT PULocationID FROM zoomcamp.yellow_tripdata_parquet_ext
+SELECT COUNT(DISTINCT PULocationID)
+FROM `project-10819822-1a19-4dd0-b92.zoomcamp.yellow_tripdata_2024_hwk_ext`
 
 /* Materialized table */
-SELECT DISTINCT PULocationID FROM zoomcamp.yellow_tripdata_parquet
+SELECT COUNT(DISTINCT PULocationID)
+FROM `project-10819822-1a19-4dd0-b92.zoomcamp.yellow_tripdata_2024_hwk`
 ```
 
 > What is the **estimated amount** of data that will be read when this query is executed on the External Table and the Table?
