@@ -6,3 +6,6 @@ logs/
 
 # Data directory
 data/
+
+# Un-ignore all CSV files in this directory and its subdirectories
+!*.csv
